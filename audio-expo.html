@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Œuvre 03 — Exposition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0e0e0e;
+    --surface:  #161616;
+    --line:     #2a2a2a;
+    --muted:    #555;
+    --mid:      #888;
+    --text:     #e8e4de;
+    --accent:   #c8b99a;
+    --serif:    'Cormorant Garamond', Georgia, serif;
+    --sans:     'Inter', system-ui, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: clamp(2rem, 6vw, 5rem) clamp(1.5rem, 8vw, 6rem);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Numéro en filigrane */
+  .watermark {
+    position: fixed;
+    right: -0.05em;
+    bottom: -0.15em;
+    font-family: var(--serif);
+    font-size: clamp(16rem, 40vw, 32rem);
+    font-weight: 300;
+    color: #ffffff06;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.02em;
+  }
+
+  /* En-tête exposition */
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1.25rem;
+    margin-bottom: clamp(3rem, 8vh, 6rem);
+  }
+
+  .expo-name {
+    font-family: var(--sans);
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .expo-num {
+    font-family: var(--sans);
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  /* Contenu principal */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 640px;
+  }
+
+  .artist {
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 7vw, 4.2rem);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .description {
+    font-family: var(--sans);
+    font-size: clamp(0.82rem, 2vw, 0.92rem);
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--mid);
+    max-width: 480px;
+    margin-bottom: clamp(2.5rem, 6vh, 4rem);
+  }
+
+  /* Lecteur audio */
+  .player {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .play-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .play-btn:hover {
+    border-color: var(--accent);
+    background: #ffffff08;
+  }
+
+  .play-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--text);
+    transition: fill 0.2s;
+  }
+
+  .play-btn:hover svg { fill: var(--accent); }
+
+  .time-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 1px;
+    background: var(--line);
+    position: relative;
+    cursor: pointer;
+    padding: 8px 0;
+    margin: -8px 0;
+  }
+
+  .progress-track::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--line);
+    transform: translateY(-50%);
+  }
+
+  .progress-fill {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: translateY(-50%);
+    width: 0%;
+    transition: width 0.1s linear;
+    pointer-events: none;
+  }
+
+  .progress-dot {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s, left 0.1s linear;
+  }
+
+  .progress-track:hover .progress-dot { opacity: 1; }
+
+  .times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Pied de page */
+  footer {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.6rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #333;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill, .progress-dot { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="watermark" aria-hidden="true">03</div>
+
+<header>
+  <span class="expo-name">Nom de l'exposition</span>
+  <span class="expo-num">03 / 12</span>
+</header>
+
+<main>
+  <p class="artist">Marie Dupont</p>
+
+  <h1>Le silence <em>entre</em><br>les pierres</h1>
+
+  <p class="description">
+    Enregistrement de terrain réalisé au cœur de la forêt de Fontainebleau
+    en février 2024. Une écoute des strates invisibles — vent, mousse,
+    minéral — pour retrouver ce que la vitesse efface.
+  </p>
+
+  <div class="player">
+    <div class="player-controls">
+      <button class="play-btn" id="playBtn" aria-label="Lire">
+        <svg id="playIcon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 2.5l10 5.5-10 5.5V2.5z"/>
+        </svg>
+      </button>
+
+      <div class="time-block">
+        <div class="progress-track" id="track" role="slider" aria-label="Progression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="progress-fill" id="fill"></div>
+          <div class="progress-dot" id="dot"></div>
+        </div>
+        <div class="times">
+          <span id="current">0:00</span>
+          <span id="duration">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remplacer le src par l'URL de votre fichier audio -->
+  <audio id="audio" preload="metadata">
+    <source src="audio.mp3" type="audio/mpeg">
+  </audio>
+</main>
+
+<footer>
+  &copy; 2025 — Nom de l'exposition
+</footer>
+
+<script>
+  const audio    = document.getElementById('audio');
+  const playBtn  = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const fill     = document.getElementById('fill');
+  const dot      = document.getElementById('dot');
+  const track    = document.getElementById('track');
+  const current  = document.getElementById('current');
+  const duration = document.getElementById('duration');
+
+  const PLAY_PATH  = 'M3 2.5l10 5.5-10 5.5V2.5z';
+  const PAUSE_PATH = 'M3 2h3.5v12H3V2zm6.5 0H13v12H9.5V2z';
+
+  function fmt(s) {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return m + ':' + String(sec).padStart(2, '0');
+  }
+
+  audio.addEventListener('loadedmetadata', () => {
+    duration.textContent = fmt(audio.duration);
+  });
+
+  audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    const pct = (audio.currentTime / audio.duration) * 100;
+    fill.style.width = pct + '%';
+    dot.style.left   = pct + '%';
+    track.setAttribute('aria-valuenow', Math.round(pct));
+    current.textContent = fmt(audio.currentTime);
+  });
+
+  audio.addEventListener('ended', () => {
+    playIcon.setAttribute('d', PLAY_PATH);
+    playBtn.setAttribute('aria-label', 'Lire');
+  });
+
+  playBtn.addEventListener('click', () => {
+    if (audio.paused) {
+      audio.play();
+      playIcon.setAttribute('d', PAUSE_PATH);
+      playBtn.setAttribute('aria-label', 'Pause');
+    } else {
+      audio.pause();
+      playIcon.setAttribute('d', PLAY_PATH);
+      playBtn.setAttribute('aria-label', 'Lire');
+    }
+  });
+
+  function seek(e) {
+    const rect = track.getBoundingClientRect();
+    const x    = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+    audio.currentTime = (x / rect.width) * audio.duration;
+  }
+
+  let dragging = false;
+  track.addEventListener('mousedown',  e => { dragging = true; seek(e); });
+  document.addEventListener('mousemove', e => { if (dragging) seek(e); });
+  document.addEventListener('mouseup',   () => { dragging = false; });
+
+  track.addEventListener('touchstart', e => seek(e.touches[0]), { passive: true });
+  track.addEventListener('touchmove',  e => seek(e.touches[0]), { passive: true });
+
+  track.addEventListener('keydown', e => {
+    if (!audio.duration) return;
+    if (e.key === 'ArrowRight') audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+    if (e.key === 'ArrowLeft')  audio.currentTime = Math.max(0, audio.currentTime - 5);
+  });
+</script>
+</body>
+</html>
